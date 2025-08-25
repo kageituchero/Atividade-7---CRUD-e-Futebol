@@ -1,93 +1,40 @@
 <?php
-$host = "localhost";
-$user = "root";
-$pass = "";
-$db = "futebol_db";
 
-$conn = new mysqli($host, $user, $pass, $db);
-if ($conn->connect_error) {
-    die("Falha na conexão: " . $conn->connect_error);
-}
+    include 'db.php';
 
-$nome = trim($_GET["nome"] ?? "");
-$page = max(1, intval($_GET["page"] ?? 1));
-$perPage = 5;
-$offset = ($page - 1) * $perPage;
+    $sql = "select * from times";
+    $result = $conn -> query($sql);
 
-$where = "";
-$params = [];
-$types = "";
+    if ($result -> num_rows > 0){
 
-if ($nome !== "") {
-    $where = "WHERE nome LIKE ?";
-    $params[] = "%$nome%";
-    $types .= "s";
-}
+        echo "<table border='1'>
+            <tr>
+                <th> ID </th>
+                <th> Nome </th>
+                <th> Cidade </th>
+                <th> Editar/Excluir </th>
+            </tr>";
 
-$sqlCount = "SELECT COUNT(*) FROM times $where";
-$stmtCount = $conn->prepare($sqlCount);
-if ($where !== "") $stmtCount->bind_param($types, ...$params);
-$stmtCount->execute();
-$stmtCount->bind_result($total);
-$stmtCount->fetch();
-$stmtCount->close();
+        while( $row = $result -> fetch_assoc()){
 
-$sql = "SELECT id, nome FROM times $where ORDER BY nome LIMIT ? OFFSET ?";
-$stmt = $conn->prepare($sql);
+            echo" <tr>
+                        <td> {$row['id']} </td>
+                        <td> {$row['nome']} </td>
+                        <td> {$row['cidade']} </td>        
+                        <td>
+                            <a href='update.php?id={$row['id']}'>Editar<a>
+                            <a href='delete.php?id={$row['id']}'>Excluir<a>
+                        </td>           
+                        ";
 
-if ($where !== "") {
-    $typesPage = $types . "ii";
-    $paramsPage = [...$params, $perPage, $offset];
-    $stmt->bind_param($typesPage, ...$paramsPage);
-} else {
-    $stmt->bind_param("ii", $perPage, $offset);
-}
+        };
 
-$stmt->execute();
-$result = $stmt->get_result();
+        echo "</table>";
+    }else{
+        echo "Nenhum Registro Encontrado";
+    };
 
-$totalPages = max(1, ceil($total / $perPage));
+    $conn -> close();
 ?>
 
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Listar Times</title>
-</head>
-<body>
-    <h1>Listar Times</h1>
-
-    <form method="get">
-        <input type="text" name="nome" placeholder="Filtrar por nome" value="<?= htmlspecialchars($nome) ?>">
-        <button type="submit">Filtrar</button>
-    </form>
-    <br>
-
-    <table border="1" cellpadding="5">
-        <tr>
-            <th>ID</th>
-            <th>Nome</th>
-        </tr>
-        <?php while ($row = $result->fetch_assoc()): ?>
-        <tr>
-            <td><?= $row["id"] ?></td>
-            <td><?= htmlspecialchars($row["nome"]) ?></td>
-        </tr>
-        <?php endwhile; ?>
-    </table>
-
-    <div style="margin-top: 20px;">
-        <?php if ($page > 1): ?>
-            <a href="?nome=<?= urlencode($nome) ?>&page=<?= $page - 1 ?>">Anterior</a>
-        <?php endif; ?>
-        Página <?= $page ?> de <?= $totalPages ?>
-        <?php if ($page < $totalPages): ?>
-            <a href="?nome=<?= urlencode($nome) ?>&page=<?= $page + 1 ?>">Próxima</a>
-        <?php endif; ?>
-    </div>
-
-    <br>
-    <a href="Create.php">Cadastrar novo time</a>
-</body>
-</html>
+<a href="create.php">Inserir novo registro.</a>
