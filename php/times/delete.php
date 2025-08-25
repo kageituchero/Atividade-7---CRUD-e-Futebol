@@ -1,68 +1,17 @@
 <?php
-$host = "localhost";
-$user = "root";
-$pass = "";
-$db = "futebol_db";
 
-$conn = new mysqli($host, $user, $pass, $db);
-if ($conn->connect_error) {
-    die("Falha na conexão: " . $conn->connect_error);
-}
+$servername = "localhost";
+$username = "root";
+$password = "root";
+$dbname = "futebol_db";
 
-$id = intval($_GET["id"] ?? 0);
-$erro = "";
-$sucesso = "";
+$conn = new mysqli($servername,$username,$password,$dbname);
 
-$nome_time = "";
-if ($id > 0) {
-    $stmt = $conn->prepare("SELECT nome FROM times WHERE id = ?");
-    $stmt->bind_param("i", $id);
-    $stmt->execute();
-    $stmt->bind_result($nome_time);
-    $stmt->fetch();
-    $stmt->close();
-    if (!$nome_time) {
-        $erro = "Time não encontrado.";
-    }
-} else {
-    $erro = "ID inválido.";
-}
+if ($conn -> connect_error){
+    die("Conexao Falhou: " . $connect_error);
+};
 
-$tem_dependencias = false;
-if (!$erro && $_SERVER["REQUEST_METHOD"] === "POST") {
-    // Verifica jogadores vinculados
-    $stmt = $conn->prepare("SELECT COUNT(*) FROM jogadores WHERE time_id = ?");
-    $stmt->bind_param("i", $id);
-    $stmt->execute();
-    $stmt->bind_result($qtd_jogadores);
-    $stmt->fetch();
-    $stmt->close();
-    
-    $stmt = $conn->prepare("SELECT COUNT(*) FROM partidas WHERE mandante_id = ? OR visitante_id = ?");
-    $stmt->bind_param("ii", $id, $id);
-    $stmt->execute();
-    $stmt->bind_result($qtd_partidas);
-    $stmt->fetch();
-    $stmt->close();
-
-    if ($qtd_jogadores > 0 || $qtd_partidas > 0) {
-        $tem_dependencias = true;
-        $erro = "Não é possível excluir: o time possui jogadores ou partidas vinculados.";
-    } else {
-        
-        $stmt = $conn->prepare("DELETE FROM times WHERE id = ?");
-        $stmt->bind_param("i", $id);
-        if ($stmt->execute()) {
-            $sucesso = "Time excluído com sucesso!";
-            $nome_time = "";
-        } else {
-            $erro = "Erro ao excluir time.";
-        }
-        $stmt->close();
-    }
-}
 ?>
-
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
