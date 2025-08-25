@@ -1,16 +1,21 @@
 <?php
 
-$servername = "localhost";
-$username = "root";
-$password = "root";
-$dbname = "futebol_db";
+include 'db.php';
 
-$conn = new mysqli($servername,$username,$password,$dbname);
+$id = $_GET['id'];
 
-if ($conn -> connect_error){
-    die("Conexao Falhou: " . $connect_error);
-};
+$sql = "delete from times where id=$id";
 
+if($conn ->query($sql) === true){
+            echo "Registro Excluído com Sucesso.";
+        }else{
+            echo "Erro: " . $sql . "<br>" . $conn->error;
+        };
+
+    $conn -> close();
+    header("Location: create.php");
+
+    exit();
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
