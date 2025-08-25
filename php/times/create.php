@@ -1,36 +1,23 @@
 <?php
-$host = "localhost";
-$user = "root";
-$pass = "";
-$db = "futebol_db";
 
-$conn = new mysqli($host, $user, $pass, $db);
+include 'db.php';
 
-if ($conn->connect_error) {
-    die("Falha na conexão: " . $conn->connect_error);
-}
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
-$erro = "";
-$sucesso = "";
+    $nome = $_POST['nome'];
+    $cidade = $_POST['cidade'];    
 
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $nome = trim($_POST["nome"] ?? "");
 
-    if (empty($nome)) {
-        $erro = "O nome do time é obrigatório!";
+    $sql = "insert into times (nome,cidade) value ('$nome','$cidade')";
+
+    if ($conn->query($sql) === true) {
+        echo "Novo Registro no Banco"; 
     } else {
-        $stmt = $conn->prepare("INSERT INTO times (nome) VALUES (?)");
-        $stmt->bind_param("s", $nome);
+        echo "Erro: " . $sql . "<br>" . $conn->error;
+    };
+    $conn->close();
+};
 
-        if ($stmt->execute()) {
-            $sucesso = "Time cadastrado com sucesso!";
-        } else {
-            $erro = "Erro ao cadastrar time: " . $conn->error;
-        }
-        $stmt->close();
-    }
-}
-?>
 
 <!DOCTYPE html>
 <html lang="pt-br">
