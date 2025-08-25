@@ -1,53 +1,33 @@
 <?php
-$host = "localhost";
-$user = "root";
-$pass = "";
-$db = "futebol_db";
 
-$conn = new mysqli($host, $user, $pass, $db);
-if ($conn->connect_error) {
-    die("Falha na conexão: " . $conn->connect_error);
-}
+    include 'db.php';
 
-$id = intval($_GET["id"] ?? 0);
-$erro = "";
-$sucesso = "";
+    $id = $_GET['id'];
 
-$nome = "";
-if ($id > 0) {
-    $stmt = $conn->prepare("SELECT nome FROM times WHERE id = ?");
-    $stmt->bind_param("i", $id);
-    $stmt->execute();
-    $stmt->bind_result($nome);
-    $stmt->fetch();
-    $stmt->close();
+    if($_SERVER['REQUEST_METHOD'] == 'POST'){
 
-    if (!$nome) {
-        $erro = "Time não encontrado.";
-    }
-} else {
-    $erro = "ID inválido.";
-}
+        $nome = $_POST['nome'];
+        $cidade = $_POST['cidade'];
 
-if (!$erro && $_SERVER["REQUEST_METHOD"] === "POST") {
-    $novo_nome = trim($_POST["nome"] ?? "");
+        $sql = "UPDATE times SET nome ='$nome', cidade ='$cidade' WHERE id = $id";
 
-    if (empty($novo_nome)) {
-        $erro = "O nome do time é obrigatório!";
-    } else {
-        $stmt = $conn->prepare("UPDATE times SET nome = ? WHERE id = ?");
-        $stmt->bind_param("si", $novo_nome, $id);
-
-        if ($stmt->execute()) {
-            $sucesso = "Time atualizado com sucesso!";
-            $nome = $novo_nome;
-        } else {
-            $erro = "Erro ao atualizar o time.";
+        if($conn ->query($sql) === true){
+            echo "Registro editado com sucesso.";
+        }else{
+            echo "Erro" . $sql . "<br>" . $conn->error;
         }
-        $stmt->close();
+
+        $conn -> close();
+        header("Location: read.php");
+        exit();
     }
-}
+
+    $sql = "SELECT * FROM times WHERE id=$id";
+    $result = $conn -> query($sql);
+    $row = $result -> fetch_assoc();
+
 ?>
+
 
 <!DOCTYPE html>
 <html lang="pt-br">
